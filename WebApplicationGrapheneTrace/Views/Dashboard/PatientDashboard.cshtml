@@ -1,0 +1,32 @@
+﻿@model IEnumerable<GrapheneTraceWebApplication.Models.PressureDataFile>
+
+@{
+    ViewData["Title"] = "My Dashboard";
+}
+
+<h2>My Pressure Files</h2>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>File Name</th>
+            <th>Date Recorded</th>
+            <th>View</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var file in Model)
+        {
+            <tr>
+                <td>@file.FileName</td>
+                <td>@file.RecordedDate.ToShortDateString()</td>
+                <td>
+                    <a class="btn btn-success"
+                       href="/Dashboard/ViewFile?fileName=@file.FileName">
+                        Open
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

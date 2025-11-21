@@ -1,0 +1,77 @@
+﻿@model GrapheneTraceWebApplication.Models.CsvResultViewModel
+
+@{
+    ViewData["Title"] = "CSV Viewer";
+}
+
+<h2>Pressure Map: @Model.FileName</h2>
+
+<h4>Summary</h4>
+<ul>
+    <li><strong>Min Pressure:</strong> @Model.MinPressure</li>
+    <li><strong>Max Pressure:</strong> @Model.MaxPressure</li>
+    <li><strong>Average Pressure:</strong> @Model.AvgPressure</li>
+</ul>
+
+<h3>Heatmap (8 × 8)</h3>
+
+<style>
+    .cell {
+        width: 40px;
+        height: 40px;
+        text-align: center;
+        vertical-align: middle;
+        color: black;
+        font-size: 12px;
+        border: 1px solid #ccc;
+    }
+
+    .heat-green { background-color: #a8e6a1; }
+    .heat-yellow { background-color: #ffe082; }
+    .heat-orange { background-color: #ffb74d; }
+    .heat-red { background-color: #e57373; }
+</style>
+
+<table>
+    @for (int r = 0; r < 8; r++)
+    {
+        <tr>
+            @for (int c = 0; c < 8; c++)
+            {
+                double val = Model.SmallMatrix[r, c];
+
+                string colorClass =
+                val < Model.AvgPressure * 0.7 ? "heat-green" :
+                val < Model.AvgPressure * 0.9 ? "heat-yellow" :
+                val < Model.AvgPressure * 1.1 ? "heat-orange" :
+                "heat-red";
+
+                <td class="cell @colorClass">@val.ToString("F1")</td>
+            }
+        </tr>
+    }
+</table>
+
+<hr />
+
+<h3>Trend Chart</h3>
+
+<canvas id="trendChart"></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const ctx = document.getElementById('trendChart');
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ["Min", "Avg", "Max"],
+            datasets: [{
+                label: "Pressure Summary",
+                data: [@Model.MinPressure, @Model.AvgPressure, @Model.MaxPressure],
+                borderWidth: 2
+            }]
+        }
+    });
+</script>
